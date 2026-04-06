@@ -63,5 +63,10 @@ if %ERRORLEVEL% neq 0 (
 echo.
 echo [SUCCESS] Release %TAG% thanh cong!
 gh release view %TAG% --json url -q .url
+echo.
+echo [DOWNLOAD LINK]
+echo https://github.com/QuangThe0412/realeas/releases/download/%TAG%/%MSI_FILE%
+echo.
+pause
 
 pause
