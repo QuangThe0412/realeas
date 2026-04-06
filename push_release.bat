@@ -9,14 +9,12 @@ echo ║           BOI RELEASE PUSH           ║
 echo ╚══════════════════════════════════════╝
 echo.
 
-:: ─── Nhập version / commit message ─────
 set /p VERSION="Nhap version (vd: 0.1.2): "
 if "%VERSION%"=="" (
   echo [ERROR] Khong duoc de trong!
   pause & exit /b
 )
 
-:: Tự thêm "v" nếu chưa có
 if /i not "%VERSION:~0,1%"=="v" (
   set TAG=v%VERSION%
 ) else (
@@ -24,22 +22,29 @@ if /i not "%VERSION:~0,1%"=="v" (
 )
 
 echo.
-echo [INFO] Commit message : Release %TAG%
-echo [INFO] Tag            : %TAG%
+echo [INFO] Tag : %TAG%
 echo.
 
-:: ─── Git add ────────────────────────────
+:: ─── Tìm file MSI trong thư mục hiện tại ───
+set MSI_FILE=
+for %%f in (*.msi) do set MSI_FILE=%%f
+
+if "%MSI_FILE%"=="" (
+  echo [ERROR] Khong tim thay file .msi trong thu muc nay!
+  pause & exit /b
+)
+
+echo [INFO] File se upload: %MSI_FILE%
+echo.
+
+:: ─── Git add / commit / push ────────────────
 echo [1/4] Git add...
 git add -A
 
-:: ─── Git commit ─────────────────────────
 echo [2/4] Git commit...
 git commit -m "Release %TAG%"
-if %ERRORLEVEL% neq 0 (
-  echo [WARN] Khong co gi de commit hoac da commit roi.
-)
+if %ERRORLEVEL% neq 0 echo [WARN] Khong co gi moi de commit.
 
-:: ─── Git push ───────────────────────────
 echo [3/4] Git push...
 git push
 if %ERRORLEVEL% neq 0 (
@@ -47,23 +52,16 @@ if %ERRORLEVEL% neq 0 (
   pause & exit /b
 )
 
-:: ─── Tạo GitHub Release ─────────────────
-echo [4/4] Tao GitHub Release %TAG%...
-where gh >nul 2>&1
+:: ─── Tạo GitHub Release + upload file ───────
+echo [4/4] Tao GitHub Release va upload %MSI_FILE%...
+gh release create %TAG% "%MSI_FILE%" --title "Release %TAG%" --notes "Release %TAG%"
 if %ERRORLEVEL% neq 0 (
-  echo [ERROR] Chua cai GitHub CLI! Tai tai: https://cli.github.com
-  pause & exit /b
-)
-
-gh release create %TAG% --title "Release %TAG%" --notes "Release %TAG%"
-if %ERRORLEVEL% neq 0 (
-  echo [ERROR] Tao release that bai! Co the tag da ton tai.
+  echo [ERROR] Tao release that bai!
   pause & exit /b
 )
 
 echo.
-echo [SUCCESS] Release %TAG% da duoc tao thanh cong!
-echo Link: 
+echo [SUCCESS] Release %TAG% thanh cong!
 gh release view %TAG% --json url -q .url
 
 pause
